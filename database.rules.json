@@ -1,0 +1,33 @@
+{
+  "rules": {
+    "games": {
+      "$g": {
+        ".read": "data.child('created').val() > now - 1209600000",
+        ".write": "$g.matches(/^[A-Z0-9]{6}$/) && (!data.exists() || data.child('created').val() > now - 1209600000)",
+        ".validate": "newData.hasChild('created')",
+        "created": { ".validate": "newData.isNumber() && (newData.val() === data.val() || newData.val() === now)" },
+        "pub": { ".validate": "newData.hasChild('phase')" },
+        "players": {
+          "$p": {
+            ".validate": "newData.hasChild('n')",
+            "n": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 14" },
+            "p": { ".validate": "newData.isString() && newData.val().length < 60000" }
+          }
+        },
+        "claims": { "$p": { ".validate": "newData.isString() && newData.val().length < 40" } },
+        "votes": {
+          "$q": {
+            "$p": { ".validate": "newData.isString() && newData.val().length < 40 && root.child('games/' + $g + '/pub/phase').val() === 'vote' && root.child('games/' + $g + '/pub/qid').val() === $q" }
+          }
+        }
+      }
+    },
+    "hosts": {
+      "$g": {
+        ".read": "root.child('games/' + $g + '/created').val() > now - 1209600000",
+        ".write": "root.child('games/' + $g + '/created').val() > now - 1209600000",
+        ".validate": "newData.isString() && newData.val().length < 200000"
+      }
+    }
+  }
+}
