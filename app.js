@@ -113,10 +113,11 @@ function qr(text) {
 // ---------- host: running the game ----------
 
 function newHost() {
-  const mk = (t, c) => ({ id: rid(6), t, c });
-  const all = [...FAMILY.map(t => mk(t, 0)), ...CHEEKY.map(t => mk(t, 1))];
+  const mk = (t, c, off) => ({ id: rid(6), t, c, ...(off && { off: true }) });
+  const picks = PICKS.map(t => mk(t.replace(/^\*/, ""), t[0] === "*" ? 1 : 0));
+  const all = [...FAMILY.map(t => mk(t, 0, true)), ...CHEEKY.map(t => mk(t, 1, true))];
   for (let i = all.length - 1; i > 0; i--) { const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1); [all[i], all[j]] = [all[j], all[i]]; }
-  return { at: 0, qs: all, cheeky: true, mode: "auto", used: [], results: [], round: 0 };
+  return { at: 0, qs: [...picks, ...all], cheeky: true, mode: "auto", used: [], results: [], round: 0 };
 }
 function saveHost() {
   host.at = Date.now();
